@@ -107,7 +107,7 @@ CI runs `bun run i18n:check`, which fails when a translation drops a placeholder
 
 The repository has two long-lived branches. Pull requests merge into `dev`, and `production` holds what runs on textjs.org.
 
-[`.github/workflows/promotion-pr.yml`](.github/workflows/promotion-pr.yml) keeps a draft pull request from `dev` to `production` open whenever `dev` is ahead, and new commits on `dev` join it. To ship, a maintainer marks it **Ready for review**, which runs CI and QA starters, then merges it with **Create a merge commit**.
+`production` only moves by a fast-forward to a commit on `dev`, so it never gets a commit of its own and promotion needs no merge commit. To ship, run [`.github/workflows/promote.yml`](.github/workflows/promote.yml) from the Actions tab (**Promote**, **Run workflow**) or with `gh workflow run promote.yml -R anomalyco/textjs`. It checks that `production` is an ancestor of `dev`'s newest commit (or the `sha` you give it) and that CI's **Typecheck and test** and **Templates, examples and apps** passed on that commit, then pushes it to `production` with the `promote` environment's deploy key. `dry_run` runs the checks without moving `production`. Pull requests into `production` can't be merged.
 
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) deploys every push to either branch. It builds the packages and the site, runs `bun run --cwd apps/web test`, uploads `apps/web/dist` and `apps/web/functions` to the `textjs` Cloudflare Pages project, then checks that the deployment serves `/` and `/api/terminal/_status`. Production deploys run one at a time in merge order. A newer push to `dev` cancels a preview deploy that's still running.
 
